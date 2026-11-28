@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>صح ولا غلط - بار كريف</title>
+  <title>صحيح أم خطأ - بار كريف</title>
 
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background: #1f3d2b; margin: 0;
@@ -42,15 +42,15 @@
 
   <!-- شاشة البداية -->
   <div id="start" class="box">
-    <h1>صح ولا غلط</h1>
-    <p>اختبر معلوماتك في مانوال بار كريف</p>
+    <h1>صحيح أم خطأ</h1>
+    <p>اختبر معلوماتك في دليل تشغيل بار كريف</p>
     <input id="f-name" type="text" placeholder="الاسم">
     <input id="f-code" type="text" placeholder="الكود">
     <input id="f-job" type="text" placeholder="الوظيفة">
     <input id="f-branch" type="text" placeholder="الفرع">
     <div id="error"></div>
     <button onclick="startGame()">ابدأ</button>
-    <div class="note">نتيجتك بتتسجل عشان المتابعة والتقييم.</div>
+    <div class="note">يتم تسجيل نتيجتك لأغراض المتابعة والتقييم.</div>
   </div>
 
   <!-- شاشة اللعبة -->
@@ -58,12 +58,12 @@
     <div id="pop"></div>
     <div class="stats">
       <span>النقاط: <span id="score">0</span></span>
-      <span>السلسلة: <span id="streak">0</span></span>
+      <span>الإجابات المتتالية: <span id="streak">0</span></span>
     </div>
     <div id="progress"></div>
     <div id="qtext"></div>
-    <button class="true-btn" onclick="answer(true)">صح ✔</button>
-    <button class="false-btn" onclick="answer(false)">غلط ✖</button>
+    <button class="true-btn" onclick="answer(true)">صحيح ✔</button>
+    <button class="false-btn" onclick="answer(false)">خطأ ✖</button>
     <div id="feedback"></div>
     <button id="next" class="hidden" onclick="nextQuestion()">التالي</button>
   </div>
@@ -72,10 +72,10 @@
   <div id="result" class="box hidden">
     <h2>النتيجة النهائية</h2>
     <p>النقاط: <b id="r-score"></b></p>
-    <p>الدقة: <b id="r-acc"></b></p>
-    <p>أعلى سلسلة صح: <b id="r-streak"></b></p>
+    <p>نسبة الإجابات الصحيحة: <b id="r-acc"></b></p>
+    <p>أعلى عدد إجابات صحيحة متتالية: <b id="r-streak"></b></p>
     <p id="r-status" class="note"></p>
-    <button onclick="playAgain()">العب تاني</button>
+    <button onclick="playAgain()">العب مرة أخرى</button>
   </div>
 
   <script src="questions.js"></script>
@@ -116,7 +116,7 @@
         branch: $('f-branch').value.trim()
       };
       if (!player.name || !player.code || !player.job || !player.branch) {
-        $('error').textContent = 'من فضلك املأ كل البيانات قبل ما تبدأ';
+        $('error').textContent = 'يرجى إدخال جميع البيانات قبل البدء';
         return;
       }
       $('error').textContent = '';
@@ -135,7 +135,7 @@
       locked = false;
       $('qtext').classList.remove('slide'); void $('qtext').offsetWidth; $('qtext').classList.add('slide');
       $('qtext').textContent = questions[index].text;
-      $('progress').textContent = 'سؤال ' + (index + 1) + ' من ' + questions.length;
+      $('progress').textContent = 'السؤال ' + (index + 1) + ' من ' + questions.length;
       $('score').textContent = score;
       $('streak').textContent = streak;
       $('feedback').textContent = '';
@@ -150,15 +150,15 @@
         correctCount++; streak++; score += 10;
         bestStreak = Math.max(bestStreak, streak);
         flash('good-flash'); popText(streak >= 3 ? '🔥 +10' : '+10');
-        $('feedback').innerHTML = '<span class="ok">✔ إجابة صح!</span><br>' + q.note;
+        $('feedback').innerHTML = '<span class="ok">✔ إجابة صحيحة!</span><br>' + q.note;
       } else {
         streak = 0;
         flash('bad-flash');
-        $('feedback').innerHTML = '<span class="bad">✖ إجابة غلط</span><br>' + q.note;
+        $('feedback').innerHTML = '<span class="bad">✖ إجابة خاطئة</span><br>' + q.note;
       }
       $('score').textContent = score;
       $('streak').textContent = streak;
-      $('next').textContent = (index === questions.length - 1) ? 'شوف النتيجة' : 'التالي';
+      $('next').textContent = (index === questions.length - 1) ? 'عرض النتيجة' : 'التالي';
       $('next').classList.remove('hidden');
     }
 
@@ -172,7 +172,7 @@
       $('r-score').textContent = score;
       $('r-acc').textContent = accuracy;
       $('r-streak').textContent = bestStreak;
-      $('r-status').textContent = 'جاري تسجيل نتيجتك...';
+      $('r-status').textContent = 'جارٍ تسجيل نتيجتك...';
       show('result');
 
       fetch(SHEET_URL, {
@@ -185,7 +185,7 @@
         })
       })
       .then(() => { $('r-status').textContent = '✔ تم تسجيل نتيجتك'; })
-      .catch(() => { $('r-status').textContent = 'تعذّر تسجيل النتيجة، تأكد من الإنترنت وجرّب تاني'; });
+      .catch(() => { $('r-status').textContent = 'تعذّر تسجيل النتيجة، تأكد من الاتصال بالإنترنت وحاول مرة أخرى'; });
     }
   </script>
 </body>
