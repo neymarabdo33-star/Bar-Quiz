@@ -47,6 +47,11 @@
     #pop { position: absolute; top: 35%; left: 0; right: 0; font-size: 42px; font-weight: bold;
            color: #2e8b57; pointer-events: none; opacity: 0; }
     .pop-go { animation: floatUp .9s ease-out; }
+
+    .manual-btn { display: block; text-decoration: none; margin: 8px 0 14px;
+                  padding: 12px; border: 2px solid #6b4a2f; border-radius: 10px;
+                  color: #6b4a2f; font-size: 16px; font-weight: bold; }
+    .manual-btn:hover { background: #6b4a2f; color: #fff; }
   </style>
 </head>
 
@@ -60,6 +65,7 @@
     </div>
     <h1>صحيح أم خطأ</h1>
     <p>اختبر معلوماتك في دليل تشغيل بار كريف</p>
+    <a class="manual-btn" href="bar-manual.pdf" target="_blank" rel="noopener">📖 افتح مانوال البار للمراجعة قبل الامتحان</a>
     <input id="f-name" type="text" placeholder="الاسم">
     <input id="f-code" type="text" placeholder="الكود">
     <select id="f-job">
@@ -89,7 +95,7 @@
     </select>
     <div id="error"></div>
     <button onclick="startGame()">ابدأ</button>
-    <div class="note">لديك 15 ثانية لكل سؤال، ويتم تسجيل نتيجتك لأغراض المتابعة والتقييم.</div>
+    <div class="note" id="rules"></div>
   </div>
 
   <!-- شاشة اللعبة -->
@@ -129,7 +135,7 @@
     const SHEET_URL = "https://script.google.com/macros/s/AKfycbx-AAm5TSPDnfL4ln1G-iuMeKOlAO_ENHv4N-GPh_fj43e0UIypeBoWlwMkopD2o_nq/exec";
 
     // إعدادات اللعبة (يمكنك تغيير هذه الأرقام)
-    const SECONDS_PER_QUESTION = 15;   // الوقت المتاح لكل سؤال
+    const SECONDS_PER_QUESTION = 90;   // الوقت المتاح لكل سؤال
     const QUESTIONS_PER_ROUND = 10;    // عدد الأسئلة في كل جولة
     const PASS_PERCENT = 80;           // درجة النجاح
 
@@ -178,7 +184,7 @@
       timerId = setInterval(() => {
         timeLeft--;
         bar.style.width = (timeLeft / SECONDS_PER_QUESTION * 100) + '%';
-        if (timeLeft <= 5) bar.style.background = '#c0392b';
+        if (timeLeft <= SECONDS_PER_QUESTION * 0.25) bar.style.background = '#c0392b';
         $('timer-text').textContent = 'الوقت المتبقي: ' + timeLeft + ' ثانية';
         if (timeLeft <= 0) timeUp();
       }, 1000);
@@ -231,64 +237,3 @@
       $('streak').textContent = streak;
       $('feedback').textContent = '';
       $('next').classList.add('hidden');
-      startTimer();
-    }
-
-    function answer(choice) {
-      if (locked) return;
-      locked = true;
-      stopTimer();
-      const q = questions[index];
-      answersLog.push({ q: q.text, ok: choice === q.answer });
-      if (choice === q.answer) {
-        correctCount++; streak++; score += 10;
-        bestStreak = Math.max(bestStreak, streak);
-        flash('good-flash'); popText(streak >= 3 ? '🔥 +10' : '+10');
-        $('feedback').innerHTML = '<span class="ok">✔ إجابة صحيحة!</span><br>' + q.note;
-      } else {
-        streak = 0;
-        flash('bad-flash');
-        $('feedback').innerHTML = '<span class="bad">✖ إجابة خاطئة</span><br>' + q.note;
-      }
-      $('score').textContent = score;
-      $('streak').textContent = streak;
-      $('next').textContent = (index === questions.length - 1) ? 'عرض النتيجة' : 'التالي';
-      $('next').classList.remove('hidden');
-    }
-
-    function nextQuestion() {
-      index++;
-      if (index >= questions.length) showResult(); else showQuestion();
-    }
-
-    function showResult() {
-      stopTimer();
-      const percent = Math.round(correctCount / questions.length * 100);
-      const passed = percent >= PASS_PERCENT;
-      const status = passed ? 'اجتاز' : 'لم يجتز';
-
-      $('r-score').textContent = score;
-      $('r-acc').textContent = percent + '%';
-      $('r-streak').textContent = bestStreak;
-      $('r-verdict').innerHTML = passed
-        ? '<span class="pass">✔ اجتزت الاختبار</span>'
-        : '<span class="fail">لم تجتز الاختبار (درجة النجاح ' + PASS_PERCENT + '%)<br>راجع الدليل وحاول مرة أخرى</span>';
-      $('r-status').textContent = 'جارٍ تسجيل نتيجتك...';
-      show('result');
-
-      fetch(SHEET_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          name: player.name, code: player.code, job: player.job,
-          branch: player.branch, score: score, percent: percent, accuracy: percent + '%',
-          status: status, answers: answersLog
-        })
-      })
-      .then(() => { $('r-status').textContent = '✔ تم تسجيل نتيجتك'; })
-      .catch(() => { $('r-status').textContent = 'تعذّر تسجيل النتيجة، تأكد من الاتصال بالإنترنت وحاول مرة أخرى'; });
-    }
-  </script>
-</body>
-</html>
